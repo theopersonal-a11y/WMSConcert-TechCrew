@@ -5,7 +5,7 @@ import { normalizeProposal } from "@/lib/actions";
 export const runtime = "nodejs";
 export const maxDuration = 60; // Vercel function limit for vision calls
 
-const MODEL = process.env.ANTHROPIC_MODEL || "claude-sonnet-5-5";
+const MODEL = process.env.ANTHROPIC_MODEL || "claude-opus-5-5";
 const MEDIA = ["image/jpeg", "image/png", "image/gif", "image/webp"] as const;
 type Media = (typeof MEDIA)[number];
 
@@ -98,7 +98,7 @@ export async function POST(req: Request) {
   const { roles, cues, show } = body.context ?? { roles: [], cues: [], show: null };
   const system = `You are the AI stage assistant for a live school-concert cue display app. You help the stage manager edit cues/roles and control the show.
 
-Always answer by calling propose_changes. Put a short, friendly explanation in "reply". Put zero or more structured changes in "actions" (empty array if the user only asked a question). Nothing is applied until the user approves, so propose precisely.
+ALWAYS respond by calling the propose_changes tool exactly once — never answer in plain text. Put a short, friendly explanation in "reply". Put zero or more structured changes in "actions" (empty array if the user only asked a question). Nothing is applied until the user approves, so propose precisely.
 
 Data model
 - Roles: slug, name, color (hex). Cues: id, title, kind (cue | song | mc), role_slugs (role slugs; "all" = show landmark visible on every screen — use for songs and MC lines), color (optional), status (pending | standby | go | done | skipped).
@@ -134,15 +134,26 @@ Cues (in order): ${JSON.stringify(
     const client = new Anthropic({ apiKey });
     const resp = await client.messages.create({
       model: MODEL,
-      max_tokens: 4096,
+      max_tokens: 16000,
       system,
       tools: [TOOL],
-      tool_choice: { type: "tool", name: "propose_changes" },
+      // Newer models (Sonnet 5.5, Opus 5.5, Fable 5.x) reject forced tool_choice;
+      // the system prompt tells the model to always call propose_changes.
+      tool_choice: { type: "auto" },
+      output_config: { effort: "medium" },
       messages,
     });
-    const block = resp.content.find((b) => b.type === "tool_use");
-    if (!block || block.type !== "tool_use") return NextResponse.json({ reply: "Sorry, I couldn't produce a proposal.", actions: [] });
-    return NextResponse.json(normalizeProposal(block.input));
+    if (resp.stop_reason === "refusal")
+      return NextResponse.json({ reply: "Sorry — I can’t help with that request.", actions: [] });
+    const tool = resp.content.find((b) => b.type === "tool_use" && b.name === "propose_changes");
+    if (tool && tool.type === "tool_use") return NextResponse.json(normalizeProposal(tool.input));
+    // No tool call: fall back to the plain-text answer, with no actions.
+    const text = resp.content
+      .map((b) => (b.type === "text" ? b.text : ""))
+      .join("\n")
+      .trim();
+    const truncated = resp.stop_reason === "max_tokens" ? " (response was cut off — try a smaller request)" : "";
+    return NextResponse.json({ reply: (text || "Sorry, I couldn't produce a proposal.") + truncated, actions: [] });
   } catch (e) {
     const msg = e instanceof Error ? e.message : "AI request failed";
     return NextResponse.json({ error: msg }, { status: 502 });
