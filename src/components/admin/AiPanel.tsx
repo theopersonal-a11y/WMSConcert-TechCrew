@@ -67,7 +67,9 @@ export default function AiPanel({
       setAuto(localStorage.getItem("aiAuto") === "1");
     } catch {}
   }, []);
-  useEffect(() => endRef.current?.scrollIntoView({ behavior: "smooth" }), [msgs, busy]);
+  useEffect(() => {
+    endRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [msgs, busy]);
 
   const addFiles = async (files: FileList | File[]) => {
     const imgs = [...files].filter((f) => f.type.startsWith("image/"));

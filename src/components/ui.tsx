@@ -46,7 +46,9 @@ export function ConnectionBadge({ connected }: { connected: boolean }) {
 
 export function ThemeToggle() {
   const [dark, setDark] = useState(true);
-  useEffect(() => setDark(document.documentElement.classList.contains("dark")), []);
+  useEffect(() => {
+    setDark(document.documentElement.classList.contains("dark"));
+  }, []);
   return (
     <button
       className="btn"

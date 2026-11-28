@@ -17,7 +17,9 @@ export default function ShowControls({
 }) {
   const [banner, setBanner] = useState("");
   const [busy, setBusy] = useState(false);
-  useEffect(() => setBanner(show?.banner_message ?? ""), [show?.banner_message]);
+  useEffect(() => {
+    setBanner(show?.banner_message ?? "");
+  }, [show?.banner_message]);
 
   const go = cues.find((c) => c.status === "go");
   const next = cues.find((c) => c.status === "standby");
