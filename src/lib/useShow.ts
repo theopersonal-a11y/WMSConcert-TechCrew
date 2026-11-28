@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { configured, supabase } from "./supabase";
+import { configError, configured, supabase } from "./supabase";
 import { sortCues } from "./cueLogic";
 import type { Cue, Role, ShowState } from "./types";
 
@@ -11,7 +11,7 @@ export function useShow() {
   const [show, setShow] = useState<ShowState | null>(null);
   const [loaded, setLoaded] = useState(false);
   const [connected, setConnected] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(configError);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const load = useCallback(async () => {

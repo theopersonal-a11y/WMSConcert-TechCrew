@@ -45,7 +45,20 @@ create policy "open roles" on public.roles for all to anon, authenticated using 
 create policy "open cues" on public.cues for all to anon, authenticated using (true) with check (true);
 create policy "open show_state" on public.show_state for all to anon, authenticated using (true) with check (true);
 
--- Realtime
-alter publication supabase_realtime add table public.roles;
-alter publication supabase_realtime add table public.cues;
-alter publication supabase_realtime add table public.show_state;
+-- Table privileges for the API roles (newer Supabase projects don't grant these by default).
+grant usage on schema public to anon, authenticated;
+grant select, insert, update, delete on public.roles, public.cues, public.show_state to anon, authenticated;
+
+-- Realtime (safe to re-run)
+do $$
+declare t text;
+begin
+  foreach t in array array['roles', 'cues', 'show_state'] loop
+    if not exists (
+      select 1 from pg_publication_tables
+      where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = t
+    ) then
+      execute format('alter publication supabase_realtime add table public.%I', t);
+    end if;
+  end loop;
+end $$;

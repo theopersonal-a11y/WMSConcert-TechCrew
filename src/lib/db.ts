@@ -216,6 +216,14 @@ export async function applyActions(actions: Action[]) {
 }
 
 export function describeAction(a: Action, cues: Cue[]): string[] {
+  try {
+    return describeActionUnsafe(a, cues) ?? [`(${a.type})`];
+  } catch {
+    return [`(${(a as { type?: string }).type ?? "unknown"} — could not preview)`];
+  }
+}
+
+function describeActionUnsafe(a: Action, cues: Cue[]): string[] | undefined {
   const t = (id: string) => cues.find((c) => c.id === id)?.title ?? `(unknown cue ${id.slice(0, 6)})`;
   switch (a.type) {
     case "add_cues": {

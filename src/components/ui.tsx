@@ -68,7 +68,7 @@ export function ThemeToggle() {
 export function SetupNotice({ error }: { error?: string | null }) {
   return (
     <div className="mx-auto max-w-xl p-8 text-center">
-      <h2 className="mb-2 text-2xl font-black">Supabase isn’t configured</h2>
+      <h2 className="mb-2 text-2xl font-black">{error ? "Can’t reach the show database" : "Supabase isn’t configured"}</h2>
       <p className="text-muted">
         {error ??
           "Set NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY (in .env.local, or in Vercel → Settings → Environment Variables) and run supabase/schema.sql."}

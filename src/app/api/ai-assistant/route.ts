@@ -1,5 +1,6 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { NextResponse } from "next/server";
+import { normalizeProposal } from "@/lib/actions";
 
 export const runtime = "nodejs";
 export const maxDuration = 60; // Vercel function limit for vision calls
@@ -141,7 +142,7 @@ Cues (in order): ${JSON.stringify(
     });
     const block = resp.content.find((b) => b.type === "tool_use");
     if (!block || block.type !== "tool_use") return NextResponse.json({ reply: "Sorry, I couldn't produce a proposal.", actions: [] });
-    return NextResponse.json(block.input);
+    return NextResponse.json(normalizeProposal(block.input));
   } catch (e) {
     const msg = e instanceof Error ? e.message : "AI request failed";
     return NextResponse.json({ error: msg }, { status: 502 });

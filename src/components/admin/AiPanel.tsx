@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { applyActions, describeAction, isStatusAction } from "@/lib/db";
+import { normalizeProposal } from "@/lib/actions";
 import type { Action, Cue, Role, ShowState } from "@/lib/types";
 
 interface Msg {
@@ -127,9 +128,9 @@ export default function AiPanel({
       }
       const data = await res.json().catch(() => ({ error: `Server error (${res.status})` }));
       if (!res.ok || data.error) throw new Error(data.error || "Request failed");
-      const actions: Action[] = data.actions ?? [];
+      const { reply, actions } = normalizeProposal(data);
       const idx = history.length; // index of the assistant message
-      setMsgs([...history, { role: "assistant", text: data.reply, actions, state: actions.length ? "pending" : undefined }]);
+      setMsgs([...history, { role: "assistant", text: reply, actions, state: actions.length ? "pending" : undefined }]);
       if (actions.length && auto && actions.every(isStatusAction)) await apply(idx, actions);
     } catch (e) {
       setMsgs([...history, { role: "assistant", text: `⚠ ${(e as Error).message}` }]);
