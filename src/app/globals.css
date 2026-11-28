@@ -1,0 +1,50 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg: #f4f6fb;
+  --fg: #0b0f17;
+  --muted: #5b6578;
+  --panel: #ffffff;
+  --line: #d5dae5;
+}
+.dark {
+  --bg: #0b0f17;
+  --fg: #f3f6fb;
+  --muted: #97a3b8;
+  --panel: #141b29;
+  --line: #27324a;
+}
+
+html,
+body {
+  background: var(--bg);
+  color: var(--fg);
+  min-height: 100%;
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+@keyframes goPulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.55; }
+}
+.go-pulse {
+  animation: goPulse 0.9s ease-in-out infinite;
+}
+
+@layer components {
+  .btn {
+    @apply rounded-lg border border-line bg-panel px-3 py-2 text-sm font-semibold transition hover:brightness-125 active:scale-95 disabled:opacity-40;
+  }
+  .input {
+    @apply w-full rounded-lg border border-line bg-bg px-3 py-2 text-sm text-fg outline-none focus:border-sky-400;
+  }
+}
